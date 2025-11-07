@@ -1,0 +1,352 @@
+.header-nav {
+  justify-content: flex-end;
+}
+.salesNameStyle {
+  font-weight: 700;
+  font-size: 15px;
+  margin-bottom: 0;
+  font-style: normal;
+}
+
+.cardValDetails {
+  font-weight: 600;
+  font-size: 12px;
+  margin-bottom: 1rem;
+  font-style: italic;
+}
+
+.importMainCardsSuccess {
+  border-radius: 10px;
+  background-color: #b5ceac !important;
+  border: none !important;
+  padding: 0.5rem !important;
+}
+
+.importMainCardsSecondary {
+  border-radius: 10px;
+  background-color: #b3d6e8 !important;
+  padding: 0.5rem !important;
+  border: none !important;
+}
+
+.importMainCardsSuccess .card-body {
+  display: block !important;
+  padding: 0.5rem !important;
+}
+
+.importMainCardsSecondary .card-body {
+  display: block !important;
+  padding: 0.5rem !important;
+}
+
+.allSubhead {
+  font-weight: 600;
+  font-size: 17px !important;
+  margin-bottom: 0.75rem;
+}
+
+.tabSubhead {
+  font-weight: 600;
+  font-size: 15px !important;
+  margin-bottom: 0 !important;
+  padding: 0.45rem;
+  background-color: #c7c7c7;
+}
+
+.allHead {
+  font-weight: 700;
+  font-size: 20px;
+  margin-bottom: 0.5rem;
+}
+
+.dashWelcome {
+  font-weight: 700;
+  font-size: 26px;
+}
+
+.cardValues {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.cardValIcon svg {
+  border: 1px solid #ffffff;
+  height: 1.5rem !important;
+  width: 1.5rem !important;
+  border-radius: 50%;
+  padding: 5px;
+}
+
+.tabDate {
+  display: flex;
+  align-items: baseline;
+}
+
+.tabDate label {
+  font-weight: 600;
+  font-size: 17px;
+  margin-right: 10px;
+}
+
+.tabDate input {
+  border: none;
+  border-radius: 3px;
+  width: 25%;
+}
+
+/* .tabDate button{
+    background-color: #000000;
+    font-weight: 600;
+    margin-left: 10px;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 3px;
+}
+
+.tabDate button:hover{
+    background-color: #000000;
+    color: #FFFFFF;
+} */
+
+.scoreAllTabs table {
+  font-size: 15px;
+  text-align: center;
+}
+
+.scoreAllTabs table td{
+  width: 30%;
+}
+
+.scoreAllTabs table td:first-child {
+  width: 10%;
+}
+
+.scoreAllTabs table th:first-child {
+  width: 10%;
+}
+
+.scoreAllTabs table th{
+  width: 30%;
+}
+
+.compLink {
+  /* color: #0785fd; */
+  color: rgb(30 175 229) !important;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 11px;
+}
+
+.compName {
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 11px;
+}
+
+.scoreUploadTable {
+  text-wrap: nowrap;
+  margin-bottom: 0;
+  font-size: 15px;
+}
+
+.tabFilter {
+  display: flex;
+  margin: 1rem 0;
+}
+
+.tabFilter .form-select {
+  width: 25%;
+}
+
+.tabFilter button {
+  background-color: #000000;
+  color: #ffffff;
+  font-weight: 700;
+  padding: 0.5rem 1rem;
+  border-radius: 3px;
+  border: none;
+  margin-left: 10px;
+}
+
+.tabFilter button:hover {
+  background-color: #000000;
+  color: #ffffff;
+}
+
+.scoreUploadCardBody {
+  overflow-x: scroll;
+  margin-bottom: 0rem;
+  padding: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+.scoreUploadCardBody::-webkit-scrollbar {
+  width: 1px;
+}
+
+.loginImage {
+  background-repeat: no-repeat;
+  background-image: url(../src/assets/images/logo.png);
+  background-size: contain;
+  background-color: #ffffff !important;
+  background-position: center;
+}
+
+.logCardGroup .card {
+  border-top: none !important;
+  border-bottom: none !important;
+}
+
+.logBody {
+background: linear-gradient(to right, #008b9d 0%, #001d46 100%)
+  /* background-image:linear-gradient(360deg, rgba(246, 41, 41, 0.788), #ffffff); */
+}
+
+.commonButton {
+  border: none;
+  /* background-image: linear-gradient(109deg, red 56%, red 44%, black 100%); */
+  color: #fff;
+  font-weight: 700;
+  background-color: #000000;
+}
+
+.commonButton:hover {
+  color: #fff;
+  background-color: #000000;
+}
+
+.comBtnRed {
+  background-color: red !important;
+}
+
+.comBtnStyle {
+  font-weight: 600;
+  font-size: 15px !important;
+  border: none !important;
+  color: #ffffff;
+}
+
+.comBtnStyle:hover {
+  color: #ffffff;
+}
+
+.sidebar-nav .nav-link.active {
+  background-color: rgb(237 240 241) !important;
+}
+
+.sidebar-nav .nav-link:hover {
+  /* background-color: rgb(30 174 228) !important; */
+  /* background-color: rgb(226 28 28 / 21%) !important; */
+  /* background-color: rgb(30 175 229) !important; */
+}
+
+.sidebar-nav .nav-link {
+  font-size: 15px !important;
+}
+
+.dropdown-item.active,
+.dropdown-item:active {
+  background-color: rgb(30 175 229) !important;
+}
+
+.sidebarBrandName {
+  font-weight: 700;
+  font-size: 22px;
+  text-decoration: none !important;
+  text-transform: uppercase;
+}
+
+/* /////////////////////////////////////////// */
+
+.sticky-col {
+  position: sticky;
+  z-index: 1;
+}
+
+.sticky-col-1 {
+  left: 0;
+  z-index: 2;
+}
+
+.sticky-col-2 {
+  left: 56px;
+  z-index: 2;
+}
+
+.sticky-col-3 {
+  left: 218px;
+  z-index: 2;
+}
+
+.dashImage{
+    height: 28em;
+    object-fit: contain;
+    width: 100%;
+    margin-bottom: 0;
+}
+
+.navheadMark{
+  width: 95%;
+}
+
+.marquee-container {
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  white-space: nowrap;
+  width: 100%;
+}
+
+.marquee-text {
+  font-size: 1rem;
+  color: #b4b5ba;
+  padding: 10px;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.marqueMainContent{
+  color:#f15f2c;
+}
+
+@media (max-width: 576px) {
+  .marquee-text {
+    font-size: 0.75rem;
+  }
+  .navheadMark{
+    width: 85%;
+  }
+}
+
+@media (max-width: 767px) {
+  .sticky-col {
+    position: relative;
+    z-index: 1;
+  }
+
+  .sticky-col-1 {
+    left: 0;
+    z-index: 2;
+  }
+
+  .sticky-col-2 {
+    left: 0px;
+    z-index: 2;
+  }
+
+  .sticky-col-3 {
+    left: 0px;
+    z-index: 2;
+  }
+
+  .marquee-text {
+    font-size: 0.875rem;
+  }
+
+  .navheadMark{
+    width: 88%;
+  }
+}
+
+
