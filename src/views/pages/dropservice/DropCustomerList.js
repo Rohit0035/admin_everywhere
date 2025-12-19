@@ -22,11 +22,21 @@ import Swal from "sweetalert2";
 import { getDropCustomer, deleteDropCustomer } from "../../../api/dropserviceAPI";
 import { Link } from "react-router-dom";
 import { FaEye } from "react-icons/fa";
-
+import StatusChangeModal from "./StatusChangeModal";
+const STATUS_COLORS = {
+  accepted: "success",
+  received: "info",
+  completed: "primary",
+  rejected: "danger",
+  pending:"warning"
+};
 const DropCustomerList = () => {
   const [data, setData] = useState([]);
   const [filterText, setFilterText] = useState("");
   const [loading, setLoading] = useState(false);
+
+  const [statusModal, setStatusModal] = useState(false);
+  const [selectedRow, setSelectedRow] = useState(null);
 
   // Fetch data from API
   const fetchData = async () => {
@@ -68,6 +78,14 @@ const DropCustomerList = () => {
     });
   };
 
+  const handleStatusChange = (status) => {
+    setData((prev) =>
+      prev.map((item) =>
+        item._id === selectedRow._id ? { ...item, status } : item
+      )
+    );
+  };
+
   const columns = [
     {
       name: "S.No",
@@ -103,11 +121,29 @@ const DropCustomerList = () => {
         ),
     },
     {
+      name: "Status",
+      cell: (row) => (
+        <CButton
+          size="sm"
+          className="text-white st-sta-btn"
+          color={STATUS_COLORS[row.status || "pending"]}
+          onClick={() => {
+            setSelectedRow(row);
+            setStatusModal(true);
+          }}
+        >
+         {(row.status || "pending").toUpperCase()}
+        </CButton>
+      ),
+      ignoreRowClick: true,
+      button: true,
+    },
+    {
       name: "Actions",
       cell: (row) => (
         <>
           <Link to={`/viewdropcustomer/${row._id}`} className='me-2'>
-            <FaEye  size={25} color='#1b9e3e' />
+            <FaEye size={25} color='#1b9e3e' />
           </Link>
           <CIcon
             icon={cilTrash}
@@ -177,6 +213,15 @@ const DropCustomerList = () => {
           )}
         </CCardBody>
       </CCard>
+
+      {selectedRow && (
+        <StatusChangeModal
+          visible={statusModal}
+          onClose={() => setStatusModal(false)}
+          currentStatus={selectedRow.status || "pending"}
+          onSave={handleStatusChange}
+        />
+      )}
     </>
   );
 };
