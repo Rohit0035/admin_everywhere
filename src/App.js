@@ -17,6 +17,7 @@ const DefaultLayout = React.lazy(() => import('./layout/DefaultLayout'));
 // Pages
 const Login = React.lazy(() => import('./views/pages/login/Login'));
 const Dashboard = React.lazy(() => import('./views/dashboard/Dashboard'));
+const Customers = React.lazy(() => import('./views/pages/customers/Customers'))
 const PickUpCustomer = React.lazy(() => import('./views/pages/pickup/PickUpCustomer'))
 const DropCustomerList = React.lazy(() => import('./views/pages/dropservice/DropCustomerList'))
 const ViewDropCustomer = React.lazy(() => import('./views/pages/dropservice/ViewDropCustomer'))
@@ -76,8 +77,8 @@ const App = () => {
             <Route path="/" element={<DefaultLayout />}>
               {/* Define your other routes here */}
               <Route path="/dashboard" element={<Dashboard />} />
-              <Route path="/pickupcustomer" element={<PickUpCustomer />} />
-              <Route path="/dropcustomer" element={<DropCustomerList />} />
+              <Route path="/customers" element={<Customers />} />
+              <Route path="/orders" element={<DropCustomerList />} />
 
               <Route path="/viewdropcustomer/:id" element={<ViewDropCustomer />} />
               <Route path="/viewpickupcustomer/:id" element={<ViewPickCustomer />} />

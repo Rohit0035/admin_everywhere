@@ -18,10 +18,10 @@ import {
   CSpinner,
 } from "@coreui/react";
 import CIcon from "@coreui/icons-react";
-import { cilPencil, cilTrash } from "@coreui/icons";
+import { cilPencil, cilTrash, cilCloudDownload } from "@coreui/icons";
 import Swal from "sweetalert2";
 import { getDropCustomer, deleteDropCustomer, updateStatus } from "../../../api/dropserviceAPI";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { FaEye } from "react-icons/fa";
 import StatusChangeModal from "./StatusChangeModal";
 
@@ -35,10 +35,12 @@ const STATUS_COLORS = {
 };
 
 const DropCustomerList = () => {
+  const navigate = useNavigate();
   const [data, setData] = useState([]);
   const [filterText, setFilterText] = useState("");
   const [loading, setLoading] = useState(false);
   const [statusFilter, setStatusFilter] = useState("PENDING");
+  const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
 
   const [statusModal, setStatusModal] = useState(false);
   const [selectedRow, setSelectedRow] = useState(null);
@@ -75,7 +77,8 @@ const DropCustomerList = () => {
     }).then(async (result) => {
       if (result.isConfirmed) {
         try {
-          await deleteDropCustomer(_id);
+          alert("Delete is not supported yet")
+          // await deleteDropCustomer(_id);
           Swal.fire("Deleted!", "The record has been deleted.", "success");
         } catch (error) {
           Swal.fire("Error!", "Failed to delete the record.", "error");
@@ -85,11 +88,7 @@ const DropCustomerList = () => {
   };
 
   const handleStatusChange = async (status) => {
-    setData((prev) =>
-      prev.map((item) =>
-        item._id === selectedRow._id ? { ...item, status } : item
-      )
-    );
+    setIsUpdatingStatus(true);
     try {
       const reqBody = {
         "orderId": selectedRow.id,
@@ -97,14 +96,18 @@ const DropCustomerList = () => {
       };
       const response = await updateStatus(reqBody);
       if(response.isUpdated) {
-        alert("Status updated to " + status.toUpperCase());
+        Swal.fire("Success!", "Status updated to " + status.toUpperCase(), "success");
+        // Refresh the orders list
+        await fetchData();
       } else {
         throw Error()
       }
 
     } catch (error) {
-      console.error("Error fetching drop customers:", error);
+      console.error("Error updating status:", error);
+      Swal.fire("Error!", "Failed to update status.", "error");
     } finally {
+      setIsUpdatingStatus(false);
       setStatusModal(false);
     }
   };
@@ -135,19 +138,46 @@ const DropCustomerList = () => {
       ignoreRowClick: true,
       button: true,
     },
+    {
+      name: "Actions",
+      cell: (row) => (
+        <>
+          <FaEye 
+            size={25} 
+            color='#1b9e3e' 
+            style={{ cursor: 'pointer' }}
+            className='me-2'
+            onClick={() => navigate(`/viewdropcustomer/${row.id || row._id}`, { state: { rowData: row } })}
+          />
+          <CIcon
+            icon={cilTrash}
+            size="lg"
+            style={{ cursor: "pointer", color: "red" }}
+            onClick={() => handleDelete(row._id || row.id)}
+          />
+        </>
+
+      ),
+      ignoreRowClick: true,
+      allowOverflow: true,
+      button: true,
+    },
     { name: "Order Id", selector: (row) => row.id, sortable: true },
     { name: "Full Name", selector: (row) => row.name, sortable: true },
     { name: "Email", selector: (row) => row.email },
     { name: "Phone", selector: (row) => row.mobile_number },
     { name: "Storage Location", selector: (row) => row.storage_location },
-    { name: "Drop-off Date", selector: (row) => row.dropoff_date },
-    { name: "Drop-off Time", selector: (row) => row.dropoff_time },
+    { name: "Drop-off Date", selector: (row) => row.drop_off_date },
+    { name: "Drop-off Time", selector: (row) => row.drop_off_time },
     { name: "Pickup Date", selector: (row) => row.pickup_date },
     { name: "Pickup Time", selector: (row) => row.pickup_time },
-    { name: "Bags", selector: (row) => row.no_of_items },
-    { name: "Bag Size", selector: (row) => row.bagSize },
+    { name: "Item Count", selector: (row) => row.no_of_items },
+    { name: "Item Size", selector: (row) => row.item_size },
     { name: "Pickup Service", selector: (row) => row.is_pickup_service_needed ? 'Yes' : 'No' },
-    { name: "Notes", selector: (row) => row.additionalNotes },
+    { name: "Drop Service", selector: (row) => row.is_drop_service_needed ? 'Yes' : 'No' },
+    { name: "Created At", selector: (row) => row.created_at },
+    { name: "Updated At", selector: (row) => row.updated_at },
+    { name: "Notes", selector: (row) => row.additional_notes },
     {
       name: "Bag/ID Photo",
       cell: (row) =>
@@ -163,26 +193,6 @@ const DropCustomerList = () => {
           "-"
         ),
     },
-    {
-      name: "Actions",
-      cell: (row) => (
-        <>
-          <Link to={`/viewdropcustomer/${row._id}`} className='me-2'>
-            <FaEye size={25} color='#1b9e3e' />
-          </Link>
-          <CIcon
-            icon={cilTrash}
-            size="lg"
-            style={{ cursor: "pointer", color: "red" }}
-            onClick={() => handleDelete(row._id)}
-          />
-        </>
-
-      ),
-      ignoreRowClick: true,
-      allowOverflow: true,
-      button: true,
-    },
   ];
 
   const filteredData = data.filter((item) =>
@@ -195,13 +205,13 @@ const DropCustomerList = () => {
     <>
       <CBreadcrumb>
         <CBreadcrumbItem href="#">Dashboard</CBreadcrumbItem>
-        <CBreadcrumbItem active>Customer Drop-off Requests</CBreadcrumbItem>
+        <CBreadcrumbItem active>Customer Requests</CBreadcrumbItem>
       </CBreadcrumb>
 
       <CCard>
         <CCardBody>
-          <CRow className="mb-3">
-            <CCol md={3}>
+          <CRow className="mb-3 g-3 align-items-center">
+            <CCol xs={12} md={3}>
               <CFormSelect
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
@@ -215,22 +225,24 @@ const DropCustomerList = () => {
                 <option value="ALL">ALL</option>
               </CFormSelect>
             </CCol>
-            <CCol md={6}>
+            <CCol xs={12} md={6}>
               <CFormInput
                 type="text"
-                placeholder="Search"
+                placeholder="Search by name, email, phone, etc..."
                 value={filterText}
                 onChange={(e) => setFilterText(e.target.value)}
-                style={{ width: "230px" }}
               />
             </CCol>
-            <CCol md={3} className="text-end">
+            <CCol xs={12} md={3} className="text-md-end">
               <CSVLink
                 data={filteredData}
                 filename="dropoff_list.csv"
                 style={{ textDecoration: "none" }}
               >
-                <CButton color="primary">Export CSV</CButton>
+                <CButton color="primary" className="w-100 w-md-auto">
+                  <CIcon icon={cilCloudDownload} className="me-2" />
+                  Export CSV
+                </CButton>
               </CSVLink>
             </CCol>
           </CRow>
@@ -248,6 +260,13 @@ const DropCustomerList = () => {
               highlightOnHover
               responsive
               persistTableHead
+              progressPending={isUpdatingStatus}
+              progressComponent={
+                <div className="text-center py-3">
+                  <CSpinner color="primary" />
+                  <p className="mt-2">Updating status...</p>
+                </div>
+              }
             />
           )}
         </CCardBody>

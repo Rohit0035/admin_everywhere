@@ -12,6 +12,7 @@ import {
   CInputGroup,
   CInputGroupText,
   CRow,
+  CSpinner,
 } from '@coreui/react';
 import CIcon from '@coreui/icons-react';
 import { cilLockLocked, cilUser } from '@coreui/icons';
@@ -26,25 +27,33 @@ const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
 
   const handleLogin = async (e) => {
     e.preventDefault();
-    const loginResponse = await login(email, password);
-    if (loginResponse.isSuccess) {
-      const staticUserData = {
-        _id: "1",
-        name: "Admin User",
-        email: email,
-      };
-      // Store in localStorage
-      localStorage.setItem("token", loginResponse.token);
-      localStorage.setItem("user", JSON.stringify(staticUserData));
-      // Dispatch to Redux
-      dispatch({ type: LOGIN_SUCCESS, payload: staticUserData });
+    setIsLoading(true);
+    try {
+      const loginResponse = await login(email, password);
+      if (loginResponse.isSuccess) {
+        const staticUserData = {
+          _id: "1",
+          name: "Admin User",
+          email: email,
+        };
+        // Store in localStorage
+        localStorage.setItem("token", loginResponse.token);
+        localStorage.setItem("user", JSON.stringify(staticUserData));
+        // Dispatch to Redux
+        dispatch({ type: LOGIN_SUCCESS, payload: staticUserData });
 
-      navigate('/dashboard');
-    } else {
-      alert(loginResponse.error);
+        navigate('/dashboard');
+      } else {
+        alert(loginResponse.error);
+      }
+    } catch (error) {
+      alert('Login failed. Please try again.');
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -86,8 +95,15 @@ const Login = () => {
                       />
                     </CInputGroup>
                     {error && <p className="text-danger">{error}</p>}
-                    <CButton type="submit" className="px-4 commonButton">
-                      Login
+                    <CButton type="submit" className="px-4 commonButton" disabled={isLoading}>
+                      {isLoading ? (
+                        <>
+                          <CSpinner size="sm" className="me-2" />
+                          Logging in...
+                        </>
+                      ) : (
+                        'Login'
+                      )}
                     </CButton>
                   </CForm>
                 </CCardBody>

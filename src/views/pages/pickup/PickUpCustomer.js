@@ -147,7 +147,7 @@ const PickUpCustomer = () => {
     <>
       <CBreadcrumb>
         <CBreadcrumbItem href="#">Dashboard</CBreadcrumbItem>
-        <CBreadcrumbItem active>Pick Up Customer</CBreadcrumbItem>
+        <CBreadcrumbItem active>Our Customers</CBreadcrumbItem>
       </CBreadcrumb>
 
       <CCard>

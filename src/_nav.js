@@ -34,15 +34,15 @@ const _nav = [
   },
   {
     component: CNavItem,
-    name: 'Pick Up Customer',
-    to: '/pickupcustomer',
+    name: 'Customers',
+    to: '/customers',
     icon: <CIcon icon={cilUser} customClassName="nav-icon" />,
   },
   {
     component: CNavItem,
-    name: 'Drop-off Customer',
-    to: '/dropcustomer',
-    icon: <CIcon icon={cilUser} customClassName="nav-icon" />,
+    name: 'Storage Orders',
+    to: '/orders',
+    icon: <CIcon icon={cilList} customClassName="nav-icon" />,
   },
 ]
 
