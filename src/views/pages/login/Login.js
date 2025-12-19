@@ -18,6 +18,7 @@ import { cilLockLocked, cilUser } from '@coreui/icons';
 import { useDispatch } from 'react-redux';
 import { LOGIN_SUCCESS } from '../../../store/authReducer'; // Your reducer
 import loginLogo from '../../../assets/images/logo.png';
+import { login } from '../../../api/authAPI';
 
 const Login = () => {
   const dispatch = useDispatch();
@@ -26,32 +27,24 @@ const Login = () => {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
-
-    // Fixed credentials (change as you want)
-    const fixedEmail = "admin@xyz.com";
-    const fixedPassword = "123456";
-
-    if (email === fixedEmail && password === fixedPassword) {
-      // Static user data
+    const loginResponse = await login(email, password);
+    if (loginResponse.isSuccess) {
       const staticUserData = {
-        _id: "123456",
+        _id: "1",
         name: "Admin User",
-        email: fixedEmail,
+        email: email,
       };
-
       // Store in localStorage
-      localStorage.setItem("token", "static-token");
+      localStorage.setItem("token", loginResponse.token);
       localStorage.setItem("user", JSON.stringify(staticUserData));
-
       // Dispatch to Redux
-      dispatch({ type: LOGIN_SUCCESS, payload: { user: staticUserData } });
+      dispatch({ type: LOGIN_SUCCESS, payload: staticUserData });
 
-      // Navigate to dashboard
-      navigate("/dashboard");
+      navigate('/dashboard');
     } else {
-      setError("Invalid email or password");
+      alert(loginResponse.error);
     }
   };
 

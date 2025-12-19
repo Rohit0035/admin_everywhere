@@ -35,7 +35,7 @@ const PickUpCustomer = () => {
     try {
       setLoading(true);
       const response = await getPickupCustomer();
-      setData(response || []);
+      setData(response.data || []);
     } catch (error) {
       console.error("❌ Error fetching pickup customers:", error);
     } finally {

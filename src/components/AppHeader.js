@@ -1,5 +1,5 @@
 import React, { useEffect, useRef} from 'react'
-import { NavLink } from 'react-router-dom'
+import { NavLink, useNavigate } from 'react-router-dom'
 import { useSelector, useDispatch } from 'react-redux'
 import {
   CContainer,
@@ -12,6 +12,7 @@ import {
   CHeaderToggler,
   CNavLink,
   CNavItem,
+  CButton,
   useColorModes,
 } from '@coreui/react'
 import CIcon from '@coreui/icons-react'
@@ -23,18 +24,28 @@ import {
   cilMenu,
   cilMoon,
   cilSun,
+  cilAccountLogout,
 } from '@coreui/icons'
 
 import { AppBreadcrumb } from './index'
 import { AppHeaderDropdown } from './header/index'
+import { LOGOUT } from '../store/authReducer'
 
 const AppHeader = () => {
   const headerRef = useRef()
+  const navigate = useNavigate()
   const { colorMode, setColorMode } = useColorModes('coreui-free-react-admin-template-theme')
 
   const dispatch = useDispatch();
   const sidebarShow = useSelector((state) => state.sidebarShow.sidebarShow);
   const getUserData= useSelector((state) => state.auth.user);
+
+  const handleLogout = () => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    dispatch({ type: LOGOUT });
+    navigate('/login');
+  };
 
 
   useEffect(() => {
@@ -60,6 +71,16 @@ const AppHeader = () => {
               <p className='mb-0'>{getUserData.name}</p>
               <p className='mb-0'>{getUserData.email}</p>
           </span>
+          <CButton 
+            color="danger" 
+            variant="outline" 
+            size="sm" 
+            className="ms-3"
+            onClick={handleLogout}
+          >
+            <CIcon icon={cilAccountLogout} className="me-1" />
+            Logout
+          </CButton>
         </CHeaderNav>
       </CContainer>
     </CHeader>

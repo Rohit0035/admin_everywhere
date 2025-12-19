@@ -4,8 +4,6 @@ import React, { Suspense, useEffect } from 'react';
 import { BrowserRouter, Route, Routes, Navigate } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import { CSpinner, useColorModes } from '@coreui/react'
-import { Provider } from 'react-redux';
-import store from './store';
 import NotFound from './components/custom/RoyalNotFound'; // Import the NotFound component
 import './scss/style.scss';
 import AutoLogout from './components/AutoLogout';
@@ -34,10 +32,10 @@ const App = () => {
 
   useEffect(() => {
     const token = localStorage.getItem('token');
-    const user = JSON.parse(localStorage.getItem('user'));
+    const user = localStorage.getItem('user');
 
     if (token && user) {
-      dispatch({ type: 'LOGIN_SUCCESS', payload: user });
+      dispatch({ type: 'LOGIN_SUCCESS', payload: JSON.parse(user) });
     }
   }, [dispatch]);
 
@@ -62,35 +60,33 @@ const App = () => {
 
 
   return (
-    <Provider store={store}>
-      <BrowserRouter>
-        <Suspense
-          fallback={
-            <div className="pt-3 text-center">
-              <CSpinner color="primary" variant="grow" />
-            </div>
-          }
-        >
-          <AutoLogout />
-          <Routes>
-            <Route path="/login" element={isAuthenticated ? <Navigate to="/dashboard" /> : <Login />} />
-            <Route path="/" element={<Navigate to={isAuthenticated ? "/dashboard" : "/login"} />} />
-            <Route path="/" element={<PrivateRoute />}>
-              <Route path="/" element={<DefaultLayout />}>
-                {/* Define your other routes here */}
-                <Route path="/dashboard" element={<Dashboard />} />
-                <Route path="/pickupcustomer" element={<PickUpCustomer />} />
-                <Route path="/dropcustomer" element={<DropCustomerList />} />
+    <BrowserRouter>
+      <Suspense
+        fallback={
+          <div className="pt-3 text-center">
+            <CSpinner color="primary" variant="grow" />
+          </div>
+        }
+      >
+        <AutoLogout />
+        <Routes>
+          <Route path="/login" element={isAuthenticated ? <Navigate to="/dashboard" /> : <Login />} />
+          <Route path="/" element={<Navigate to={isAuthenticated ? "/dashboard" : "/login"} />} />
+          <Route path="/" element={<PrivateRoute />}>
+            <Route path="/" element={<DefaultLayout />}>
+              {/* Define your other routes here */}
+              <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/pickupcustomer" element={<PickUpCustomer />} />
+              <Route path="/dropcustomer" element={<DropCustomerList />} />
 
-                <Route path="/viewdropcustomer/:id" element={<ViewDropCustomer />} />
-                <Route path="/viewpickupcustomer/:id" element={<ViewPickCustomer />} />
-              </Route>
+              <Route path="/viewdropcustomer/:id" element={<ViewDropCustomer />} />
+              <Route path="/viewpickupcustomer/:id" element={<ViewPickCustomer />} />
             </Route>
-            <Route path="*" element={<NotFound />} /> {/* Catch-all route for 404 */}
-          </Routes>
-        </Suspense>
-      </BrowserRouter>
-    </Provider>
+          </Route>
+          <Route path="*" element={<NotFound />} /> {/* Catch-all route for 404 */}
+        </Routes>
+      </Suspense>
+    </BrowserRouter>
   );
 };
 

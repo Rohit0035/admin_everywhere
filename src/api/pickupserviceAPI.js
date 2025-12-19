@@ -4,7 +4,7 @@ import { API_CONFIG } from '../utils/api-config';
 
 export const getPickupCustomer = async () => {
   try {
-    const response = await fetchWithAuth(`${API_CONFIG.baseURL}pickupcustomers`, 'GET');
+    const response = await fetchWithAuth(`${API_CONFIG.baseURL}/admin/getOrderByQuery`, 'POST', {}, 'json');
     return response;
   } catch (error) {
     throw new Error('Failed to fetch PickupCustomer');

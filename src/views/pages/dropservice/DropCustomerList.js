@@ -8,6 +8,7 @@ import {
   CRow,
   CCol,
   CFormInput,
+  CFormSelect,
   CButton,
   CCard,
   CCardBody,
@@ -19,21 +20,25 @@ import {
 import CIcon from "@coreui/icons-react";
 import { cilPencil, cilTrash } from "@coreui/icons";
 import Swal from "sweetalert2";
-import { getDropCustomer, deleteDropCustomer } from "../../../api/dropserviceAPI";
+import { getDropCustomer, deleteDropCustomer, updateStatus } from "../../../api/dropserviceAPI";
 import { Link } from "react-router-dom";
 import { FaEye } from "react-icons/fa";
 import StatusChangeModal from "./StatusChangeModal";
+
 const STATUS_COLORS = {
-  accepted: "success",
-  received: "info",
-  completed: "primary",
-  rejected: "danger",
-  pending:"warning"
+  PENDING:"warning",
+  REJECTED: "danger",
+  ACCEPTED: "success",
+  RECEIVED: "info",
+  PICKUP_REQUESTED: "primary",
+  COMPLETED: "secondary",
 };
+
 const DropCustomerList = () => {
   const [data, setData] = useState([]);
   const [filterText, setFilterText] = useState("");
   const [loading, setLoading] = useState(false);
+  const [statusFilter, setStatusFilter] = useState("PENDING");
 
   const [statusModal, setStatusModal] = useState(false);
   const [selectedRow, setSelectedRow] = useState(null);
@@ -42,8 +47,9 @@ const DropCustomerList = () => {
   const fetchData = async () => {
     try {
       setLoading(true);
-      const response = await getDropCustomer();
-      setData(response || []);
+      const reqBody = statusFilter === "ALL" ? {} : { order_status: statusFilter };
+      const response = await getDropCustomer(reqBody);
+      setData(response.data || []);
     } catch (error) {
       console.error("Error fetching drop customers:", error);
     } finally {
@@ -54,7 +60,7 @@ const DropCustomerList = () => {
 
   useEffect(() => {
     fetchData();
-  }, []);
+  }, [statusFilter]);
 
   // Handle Delete with SweetAlert
   const handleDelete = async (_id) => {
@@ -78,12 +84,29 @@ const DropCustomerList = () => {
     });
   };
 
-  const handleStatusChange = (status) => {
+  const handleStatusChange = async (status) => {
     setData((prev) =>
       prev.map((item) =>
         item._id === selectedRow._id ? { ...item, status } : item
       )
     );
+    try {
+      const reqBody = {
+        "orderId": selectedRow.id,
+        "newStatus": status.toUpperCase()
+      };
+      const response = await updateStatus(reqBody);
+      if(response.isUpdated) {
+        alert("Status updated to " + status.toUpperCase());
+      } else {
+        throw Error()
+      }
+
+    } catch (error) {
+      console.error("Error fetching drop customers:", error);
+    } finally {
+      setStatusModal(false);
+    }
   };
 
   const columns = [
@@ -93,17 +116,37 @@ const DropCustomerList = () => {
       width: "70px",
       sortable: false,
     },
-    { name: "Full Name", selector: (row) => row.fullName, sortable: true },
+    {
+      name: "Status",
+      width: "150px",
+      cell: (row) => (
+        <CButton
+          size="md"
+          className="text-white st-sta-btn"
+          color={STATUS_COLORS[row.order_status || "PENDING"]}
+          onClick={() => {
+            setSelectedRow(row);
+            setStatusModal(true);
+          }}
+        >
+         {(row.order_status || "PENDING").toUpperCase()}
+        </CButton>
+      ),
+      ignoreRowClick: true,
+      button: true,
+    },
+    { name: "Order Id", selector: (row) => row.id, sortable: true },
+    { name: "Full Name", selector: (row) => row.name, sortable: true },
     { name: "Email", selector: (row) => row.email },
-    { name: "Phone", selector: (row) => row.phone },
-    { name: "Storage Location", selector: (row) => row.storageLocation },
-    { name: "Drop-off Date", selector: (row) => row.dropoffDate },
-    { name: "Drop-off Time", selector: (row) => row.dropoffTime },
-    { name: "Pickup Date", selector: (row) => row.pickupDate },
-    { name: "Pickup Time", selector: (row) => row.pickupTime },
-    { name: "Bags", selector: (row) => row.numberOfBags },
+    { name: "Phone", selector: (row) => row.mobile_number },
+    { name: "Storage Location", selector: (row) => row.storage_location },
+    { name: "Drop-off Date", selector: (row) => row.dropoff_date },
+    { name: "Drop-off Time", selector: (row) => row.dropoff_time },
+    { name: "Pickup Date", selector: (row) => row.pickup_date },
+    { name: "Pickup Time", selector: (row) => row.pickup_time },
+    { name: "Bags", selector: (row) => row.no_of_items },
     { name: "Bag Size", selector: (row) => row.bagSize },
-    { name: "Pickup Service", selector: (row) => row.needPickupService },
+    { name: "Pickup Service", selector: (row) => row.is_pickup_service_needed ? 'Yes' : 'No' },
     { name: "Notes", selector: (row) => row.additionalNotes },
     {
       name: "Bag/ID Photo",
@@ -119,24 +162,6 @@ const DropCustomerList = () => {
         ) : (
           "-"
         ),
-    },
-    {
-      name: "Status",
-      cell: (row) => (
-        <CButton
-          size="sm"
-          className="text-white st-sta-btn"
-          color={STATUS_COLORS[row.status || "pending"]}
-          onClick={() => {
-            setSelectedRow(row);
-            setStatusModal(true);
-          }}
-        >
-         {(row.status || "pending").toUpperCase()}
-        </CButton>
-      ),
-      ignoreRowClick: true,
-      button: true,
     },
     {
       name: "Actions",
@@ -176,6 +201,20 @@ const DropCustomerList = () => {
       <CCard>
         <CCardBody>
           <CRow className="mb-3">
+            <CCol md={3}>
+              <CFormSelect
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+              >
+                <option value="PENDING">PENDING</option>
+                <option value="REJECTED">REJECTED</option>
+                <option value="ACCEPTED">ACCEPTED</option>
+                <option value="RECEIVED">RECEIVED</option>
+                <option value="PICKUP_REQUESTED">PICKUP_REQUESTED</option>
+                <option value="COMPLETED">COMPLETED</option>
+                <option value="ALL">ALL</option>
+              </CFormSelect>
+            </CCol>
             <CCol md={6}>
               <CFormInput
                 type="text"
@@ -185,7 +224,7 @@ const DropCustomerList = () => {
                 style={{ width: "230px" }}
               />
             </CCol>
-            <CCol md={6} className="text-end">
+            <CCol md={3} className="text-end">
               <CSVLink
                 data={filteredData}
                 filename="dropoff_list.csv"

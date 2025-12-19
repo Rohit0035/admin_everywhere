@@ -2,9 +2,18 @@ import fetchWithAuth from '../utils/apiAthurization';
 import { API_CONFIG } from '../utils/api-config';
 
 
-export const getDropCustomer = async () => {
+export const getDropCustomer = async (reqBody) => {
   try {
-    const response = await fetchWithAuth(`${API_CONFIG.baseURL}dropcustomers`, 'GET');
+    const response = await fetchWithAuth(`${API_CONFIG.baseURL}/admin/getOrderByQuery`, 'POST', reqBody, 'json');
+    return response;
+  } catch (error) {
+    throw new Error('Failed to fetch Drop Customer');
+  }
+};
+
+export const updateStatus = async (reqBody) => {
+  try {
+    const response = await fetchWithAuth(`${API_CONFIG.baseURL}/admin/updateOrderStatus`, 'POST', reqBody, 'json');
     return response;
   } catch (error) {
     throw new Error('Failed to fetch Drop Customer');

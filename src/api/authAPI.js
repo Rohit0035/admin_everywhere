@@ -1,12 +1,12 @@
 // authApi.js
 import { API_CONFIG } from '../utils/api-config';
 
-export const login = async (email, password) => {
+export const login = async (username, password) => {
   try {
-    const response = await fetch(`${API_CONFIG.baseURL}admin/login`, {
+    const response = await fetch(`${API_CONFIG.baseURL}/admin/login`, {
       method: 'POST',
       headers: API_CONFIG.headers,
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ username, password }),
     });
     const data = await response.json();
     return data;
